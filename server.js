@@ -13,9 +13,14 @@ function isProcessAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
-    return true;
   } catch {
     return false;
+  }
+  // After a reboot the PID may belong to an unrelated process; confirm it is this app.
+  try {
+    return fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes('server.js');
+  } catch {
+    return true;
   }
 }
 
